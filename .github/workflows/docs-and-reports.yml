@@ -51,8 +51,10 @@ jobs:
 
     - name: Run Tests
       run: |
-        make clean
-        make tests | grep -v "gcc" | sed 's/\x1b\[[0-9;]*m//g' | tee test_output.txt
+        cmake --preset debug
+        cmake --build build/debug
+        cmake --build build/debug --target rayforce-test
+        ./build/debug/rayforce-test | grep -v "gcc" | sed 's/\x1b\[[0-9;]*m//g' | tee test_output.txt
 
     - name: Convert Test Output to HTML
       run: |
@@ -98,12 +100,13 @@ jobs:
 
     - name: Run Coverage
       run: |
-        make clean
-        make coverage
+        cmake --preset coverage
+        cmake --build build/coverage
+        cmake --build build/coverage --target coverage
   
     - name: Include Coverage Report in Site
       run: |
-        cp -r coverage_report/* site/coverage_report/
+        cp -r build/coverage/coverage_report/* site/coverage_report/
 
     - name: Setup Pages
       uses: actions/configure-pages@v4

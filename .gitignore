@@ -4,7 +4,7 @@
 *.a
 *.gch
 rayforce
-rayforce.test
+rayforce-test
 rayforce.bench
 rayforce.S
 rayforce.js
@@ -16,3 +16,4 @@ gmon.out
 __pycache__/
 CLAUDE.md
 .claude/
+build/

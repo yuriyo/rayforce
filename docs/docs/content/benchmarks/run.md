@@ -10,14 +10,15 @@ The Rayforce benchmark toolkit allows you to measure and compare the performance
 
 ## Running Benchmarks
 
-To run benchmarks, use the `make bench` command:
+To run benchmarks, use the `cmake` and build commands; the benchmark target is called `rayforce-bench`:
 
 ```bash
-# Run all benchmarks
-make bench
+# Run all benchmarks (Release build)
+cmake --preset release
+cmake --build build/release --target rayforce-bench
 
-# Run a specific benchmark
-make bench BENCH=string_ops
+# Run a specific benchmark (pass BENCH env to the runner)
+BENCH=string_ops cmake --preset release && cmake --build build/release --target rayforce-bench
 ```
 
 The `BENCH` environment variable specifies which benchmark to run. If not provided, all benchmarks in the `bench/scripts` directory will be executed.

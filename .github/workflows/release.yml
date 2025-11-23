@@ -35,15 +35,17 @@ jobs:
 
     - name: Install dependencies (Linux)
       if: runner.os == 'Linux'
-      run: sudo apt-get install -y build-essential
+      run: sudo apt-get install -y build-essential cmake ninja-build
 
-    - name: Make (Linux)
+    - name: Configure & Build (Linux)
       if: runner.os == 'Linux'
-      run: make CC="gcc" RELEASE_CFLAGS="-fPIC -Wall -Wextra -std=c17 -Ofast -march=x86-64 -msse -msse2 -mavx -mavx2 -fassociative-math -ftree-vectorize  -mfma -mpclmul -mbmi2 -m64" release
+      run: |
+        cmake --preset gcc
+        cmake --build --preset build-gcc
 
     - name: Install dependencies (Windows)
       if: runner.os == 'Windows'
-      run: choco install make -y
+      run: choco install -y mingw -y
 
     - name: Install gcc (Windows)
       if: runner.os == 'Windows'
@@ -51,52 +53,51 @@ jobs:
         Invoke-WebRequest -Uri "https://github.com/brechtsanders/winlibs_mingw/releases/download/13.2.0mcf-16.0.6-11.0.1-ucrt-r2/winlibs-x86_64-mcf-seh-gcc-13.2.0-mingw-w64ucrt-11.0.1-r2.zip" -OutFile "${{ github.workspace }}/mingw.zip" -Verbose
         Expand-Archive -Path ${{ github.workspace }}/mingw.zip -DestinationPath ${{ github.workspace }}/mingw -Verbose
 
-    - name: Make (Windows)
+    - name: Configure & Build (Windows)
       if: runner.os == 'Windows'
       run: |
-        mingw32-make.exe LFLAGS="" CC="${{ github.workspace }}/mingw/mingw64/bin/gcc" AR="${{ github.workspace }}/mingw/mingw64/bin/ar" RELEASE_CFLAGS="-fPIC -Wall -Wextra -std=c17 -Ofast -march=x86-64 -msse -msse2 -mavx -mavx2 -fassociative-math -ftree-vectorize  -mfma -mpclmul -mbmi2 -m64" LIBS="-lm -lws2_32 -lkernel32" release
+        cmake -S . -B build/msvc -G "MinGW Makefiles" -D CMAKE_C_COMPILER=${{ github.workspace }}/mingw/mingw64/bin/gcc
+        cmake --build build/msvc --config Release
 
     - name: Install dependencies (macOS)
       if: runner.os == 'macOS'
-      run: |
-        if ! command -v clang &> /dev/null
-        then
-          xcode-select --install
-        fi
+      run: brew install ninja
 
-    - name: Make (macOS)
+    - name: Configure & Build (macOS)
       if: runner.os == 'macOS'
-      run: make RELEASE_CFLAGS="-fPIC -Wall -Wextra -std=c17 -O3 -fsigned-char -march=native -fassociative-math -ftree-vectorize -funsafe-math-optimizations -funroll-loops -m64 -flax-vector-conversions -fno-math-errno" release
+      run: |
+        cmake --preset clang
+        cmake --build --preset build-clang
  
-    - name: Create build directory and copy binary (Linux)
+    - name: Create distribution directory and copy binary (Linux)
       if: runner.os == 'Linux'
       run: |
-        mkdir build
-        cp ./rayforce ./build/
-        cp -r ./examples ./build/
-        cp ./LICENSE-BIN.md ./build/LICENSE.md
-        cd ./build
+        mkdir -p dist
+        cp ./build/gcc/rayforce ./dist/
+        cp -r ./examples ./dist/
+        cp ./LICENSE-BIN.md ./dist/LICENSE.md
+        cd ./dist
         tar -cvpzf ../${{ matrix.os }}-${{ matrix.arch }}.tar.gz *
 
-    - name: Create build directory and copy binary (Windows)
+    - name: Create distribution directory and copy binary (Windows)
       if: runner.os == 'Windows'
       run: |
-        mkdir build
-        cp ./rayforce.exe ./build/
-        cp ${{ github.workspace }}/mingw/mingw64/bin/libmcfgthread-1.dll ./build/
-        cp -r ./examples ./build/
-        cp ./LICENSE-BIN.md ./build/LICENSE.md
-        cd build
+        mkdir dist
+        cp ./build/msvc/rayforce.exe ./dist/
+        cp ${{ github.workspace }}/mingw/mingw64/bin/libmcfgthread-1.dll ./dist/
+        cp -r ./examples ./dist/
+        cp ./LICENSE-BIN.md ./dist/LICENSE.md
+        cd dist
         7z a ../${{ matrix.os }}.zip .
 
-    - name: Create build directory and copy binary (macOS)
+    - name: Create distribution directory and copy binary (macOS)
       if: runner.os == 'macOS'
       run: |
-        mkdir build
-        cp ./rayforce ./build/
-        cp -r ./examples ./build/
-        cp ./LICENSE-BIN.md ./build/LICENSE.md
-        cd ./build
+        mkdir -p dist
+        cp ./build/clang/rayforce ./dist/
+        cp -r ./examples ./dist/
+        cp ./LICENSE-BIN.md ./dist/LICENSE.md
+        cd ./dist
         tar -cvpzf ../${{ matrix.os }}-${{ matrix.arch }}.tar.gz *
 
     - name: Upload Artifact (Linux)

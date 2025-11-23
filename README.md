@@ -19,8 +19,9 @@ A high-performance columnar vector database written in pure C. RayforceDB combin
 ```bash
 git clone https://github.com/singaraiona/rayforce.git
 cd rayforce
-make release
-./rayforce
+cmake --preset release
+cmake --build --preset build-release
+./build/release/rayforce
 ```
 
 ## Use Cases
@@ -35,11 +36,56 @@ make release
 ## Building
 
 ```bash
-make debug      # Debug build with sanitizers
-make release    # Optimized production build
-make tests      # Run test suite
-make bench      # Run benchmark suite
+# Primary build system: CMake
+cmake --preset debug         # Configure Debug build
+cmake --build build/debug    # Build Debug
+
+cmake --preset release       # Configure Release build
+cmake --build build/release  # Build Release
+
+cmake --build build/debug --target rayforce-test   # Run tests via binary
+ctest --test-dir build/debug                          # Run tests using CTest
+
+cmake --build build/release --target rayforce-bench  # Build benchmark target
 ```
+
+Note: This repository no longer supports Makefile-based builds. The recommended and supported build system is CMake; please use the provided `CMakePresets.json`.
+
+## Build Toolset Presets
+
+You can build the project with different toolsets using presets (selects from `CMakePresets.json`):
+
+```bash
+# Build using GCC toolset
+cmake --preset gcc
+cmake --build --preset build-gcc
+
+# Build using Clang toolset
+cmake --preset clang
+cmake --build --preset build-clang
+
+# Build using MSVC (Windows Visual Studio generator)
+cmake --preset msvc
+cmake --build --preset build-msvc --config Release
+```
+
+## WebAssembly (Emscripten)
+
+To build WebAssembly using Emscripten, first install the EMSDK and set the EMSCRIPTEN_ROOT environment variable so CMake can find the toolchain file. Example commands:
+
+```bash
+git clone https://github.com/emscripten-core/emsdk.git
+cd emsdk
+./emsdk install latest
+./emsdk activate latest
+source ./emsdk_env.sh
+export EMSCRIPTEN_ROOT="$EMSDK"
+cd ../rayforce
+cmake --preset emscripten
+cmake --build build/emscripten --config Release
+```
+
+
 
 ## Documentation
 

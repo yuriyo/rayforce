@@ -1,0 +1,177 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "debug",
+      "displayName": "Debug build",
+      "description": "Generate a debug build with sanitizers enabled",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Release build",
+      "description": "Optimized release build",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "RF_USE_MARCH_NATIVE": "ON"
+      }
+    },
+    {
+      "name": "release-parity",
+      "displayName": "Release build (parity flags)",
+      "description": "Release build using the same flags as the Makefile's RELEASE_CFLAGS",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/release-parity",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "RF_USE_MARCH_NATIVE": "ON",
+        "CMAKE_C_FLAGS": "-fPIC -Wall -Wextra -std=c17 -O3 -fsigned-char -march=native -fassociative-math -ftree-vectorize -funsafe-math-optimizations -funroll-loops -m64 -flax-vector-conversions -fno-math-errno",
+        "CMAKE_EXE_LINKER_FLAGS": "-Wl,--strip-all -Wl,--gc-sections -Wl,--as-needed -Wl,--build-id=none -Wl,--no-eh-frame-hdr -Wl,--no-ld-generated-unwind-info -rdynamic"
+      }
+    },
+    {
+      "name": "debug-parity-linux",
+      "displayName": "Debug build (linux parity)",
+      "description": "Debug build using linux DEBUG_CFLAGS from the Makefile",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/debug-linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS": "-fPIC -Wall -Wextra -std=c17 -g -O0 -march=native -fsigned-char -DDEBUG -m64"
+      }
+    },
+    {
+      "name": "debug-parity-darwin",
+      "displayName": "Debug build (darwin parity)",
+      "description": "Debug build using macOS DEBUG_CFLAGS from the Makefile",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/debug-darwin",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS": "-fPIC -Wall -Wextra -Wunused-function -std=c17 -g -O0 -march=native -fsigned-char -DDEBUG -m64 -fsanitize=undefined -fsanitize=address"
+      }
+    },
+    {
+      "name": "profile-parity",
+      "displayName": "Profile build (parity flags)",
+      "description": "Profile build matching Makefile profile flags",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/profile",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "RF_USE_MARCH_NATIVE": "ON",
+        "CMAKE_C_FLAGS": "-fPIC -Wall -Wextra -std=c17 -O3 -march=native -g -pg"
+      }
+    },
+    {
+      "name": "clang",
+      "displayName": "Clang build (explicit compiler)",
+      "description": "Build using clang as the toolset",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/clang",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "clang"
+        ,"RF_USE_MARCH_NATIVE": "ON"
+      }
+    },
+    {
+      "name": "gcc",
+      "displayName": "GCC build (explicit compiler)",
+      "description": "Build using gcc as the toolset",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/gcc",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "gcc"
+      }
+    },
+    {
+      "name": "msvc",
+      "displayName": "MSVC build",
+      "description": "Windows VS toolchain preset (uses Visual Studio generator)",
+      "generator": "Visual Studio 17 2022",
+      "binaryDir": "${sourceDir}/build/msvc",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "emscripten",
+      "displayName": "Emscripten WASM build",
+      "description": "Use Emscripten for WebAssembly builds",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/emscripten",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/cmake/toolchains/emscripten.cmake"
+      },
+      "environment": {}
+    }
+    ,
+    {
+      "name": "coverage",
+      "displayName": "Coverage build",
+      "description": "Run test coverage (gcc) configuration",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/coverage",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS": "-fPIC -Wall -Wextra -std=c17 -g -O0 --coverage"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "build-debug",
+      "configurePreset": "debug"
+    },
+    {
+      "name": "build-release",
+      "configurePreset": "release"
+    },
+    {
+      "name": "build-release-parity",
+      "configurePreset": "release-parity"
+    },
+    {
+      "name": "build-debug-linux-parity",
+      "configurePreset": "debug-parity-linux"
+    },
+    {
+      "name": "build-debug-darwin-parity",
+      "configurePreset": "debug-parity-darwin"
+    },
+    {
+      "name": "build-profile-parity",
+      "configurePreset": "profile-parity"
+    },
+    {
+      "name": "build-clang",
+      "configurePreset": "clang"
+    },
+    {
+      "name": "build-gcc",
+      "configurePreset": "gcc"
+    },
+    {
+      "name": "build-msvc",
+      "configurePreset": "msvc"
+    },
+    {
+      "name": "build-emscripten",
+      "configurePreset": "emscripten"
+    }
+  ]
+}
